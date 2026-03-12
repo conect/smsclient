@@ -5,20 +5,24 @@ use std::io::Read;
 use hyper::Client;
 use hyper::header::Connection;
 
-fn main() {
-    // Create a client.
-    let mut client = Client::new();
+fn fetch_url(url: &str) -> Result<String, Box<std::error::Error>> {
+    let client = Client::new();
 
-    // Creating an outgoing request.
-    let mut res = client.get("http://rust-lang.org/")
-        // set a header
+    let mut res = client.get(url)
         .header(Connection::close())
-        // let 'er go!
-        .send().unwrap();
+        .send()?;
 
-    // Read the Response.
     let mut body = String::new();
-    res.read_to_string(&mut body).unwrap();
+    res.read_to_string(&mut body)?;
 
-    println!("Response: {}", body);
+    Ok(body)
+}
+
+fn main() {
+    let url = "http://rust-lang.org/";
+
+    match fetch_url(url) {
+        Ok(body) => println!("Response: {}", body),
+        Err(e) => eprintln!("Error fetching {}: {}", url, e),
+    }
 }
